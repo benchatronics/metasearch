@@ -1,0 +1,31 @@
+{% extends "base_user.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Live Chat Page" %}{% endblock %}
+{% block page_title %}{% trans "Live Chat" %}{% endblock %}
+
+{% block content %}
+
+<!-- Simple Welcome + Telegram link -->
+<h2 style="margin:0 0 10px; color:#0000FF; font-weight:800;">
+  {% trans "Welcome" %}
+</h2>
+<p style="margin:0;">
+  <a href="https://t.me/Internal_CSAgent"
+     target="_blank" rel="noopener noreferrer"
+     style="display:inline-block; padding:10px 14px; border-radius:8px;
+            background:#0000FF; color:#fff; text-decoration:none; font-weight:600;">
+    💬 {% trans "Don't like queue? Click to Contact Direct Support" %}
+  </a>
+</p>
+
+
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  {# Show chat widget to public only (hide for staff/superusers) #}
+  {% if not user.is_staff and not user.is_superuser %}
+    {% include "meta_search/includes/widget_public.html" %}
+  {% endif %}
+{% endblock %}

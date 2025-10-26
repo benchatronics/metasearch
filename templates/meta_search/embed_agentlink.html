@@ -1,0 +1,23 @@
+{% extends "base_user.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Agent Console" %}{% endblock %}
+{% block page_title %}{% trans "Agent Console" %}{% endblock %}
+
+{% block content %}
+
+<!-- Minimal, non-restrictive styling -->
+<style>
+  .embed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 10px}
+  .embed-head h3{margin:0;font:700 16px/1.2 system-ui,-apple-system,Segoe UI,Roboto}
+  .embed-head a{font:600 13px/1.2 system-ui;text-decoration:none;color:#2563eb}
+  .embed-head a:hover{text-decoration:underline}
+  .embed-frame{width:100%;max-width:1000px;height:640px;border:0;border-radius:12px;display:block}
+  .embed-wrap{display:flex;flex-direction:column;align-items:center}
+</style>
+
+<iframe
+      src="https://slydechat.com/agent?site_key=default&ticket=PASTE_TICKET_HERE"
+     style="width:100%;max-width:1000px;height:640px;border:0;border-radius:12px;"></iframe>
+
+{% endblock %}

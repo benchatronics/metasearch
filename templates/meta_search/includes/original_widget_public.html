@@ -1,0 +1,247 @@
+{# Hide live chat for staff/superusers. Show to anonymous + regular users. #}
+{% if not user.is_staff and not user.is_superuser %}
+  <!-- Live Chat (public) -->
+  <!-- ============ Livechat (bubble + panel + iframe + watchdog) ============ -->
+<script>
+(function(){
+  if (window.__travellChatBooted) return; window.__travellChatBooted = true;
+
+  // ===== CONFIG =====
+  var CHAT_BASE   = "https://slydechat.com"; // canonical host (avoids iframe redirects)
+  var SITE_KEY    = "default";
+  var IFRAME_URL  = CHAT_BASE + "/embed?site_key=" + encodeURIComponent(SITE_KEY);
+
+  // Panel size
+  var W = 380, H = 520;
+
+  // State keys
+  var STATE_KEY  = "travell_chat_state_v3";
+  var BPOS_KEY   = "travell_chat_bubble_pos_v3";
+  var PPOS_KEY   = "travell_chat_panel_pos_v3";
+
+  function load(k, f){ try{ return JSON.parse(localStorage.getItem(k)||"null") ?? f; }catch(_){ return f; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){ } }
+  function del(k){ try{ localStorage.removeItem(k); }catch(_){ } }
+  function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+  // ===== Bubble =====
+  var bubble = document.createElement('div');
+  bubble.id = "travell-chat-bubble";
+  bubble.style.cssText = [
+    "position:fixed","right:20px","bottom:20px","width:56px","height:56px","border-radius:50%",
+    "background:#2563eb","box-shadow:0 8px 24px rgba(0,0,0,.2)","display:flex",
+    "align-items:center","justify-content:center","cursor:grab","z-index:2147483000",
+    "color:#fff","font:600 22px/1 system-ui","user-select:none","touch-action:none"
+  ].join(";");
+  bubble.title = "Chat with us";
+  bubble.textContent = "💬";
+  document.body.appendChild(bubble);
+
+  // ===== Panel + iframe =====
+  var panel = document.createElement('div');
+  panel.id = "travell-chat-panel";
+  panel.style.cssText = [
+    "position:fixed","right:20px","bottom:90px","width:"+W+"px","height:"+H+"px",
+    "max-width:96vw","max-height:80vh","border:0","border-radius:16px",
+    "box-shadow:0 16px 48px rgba(0,0,0,.25)","overflow:hidden","background:#fff",
+    "display:none","z-index:2147483001","touch-action:none"
+  ].join(";");
+
+  var header = document.createElement('div');
+  header.style.cssText = [
+    "height:44px","display:flex","align-items:center","justify-content:space-between",
+    "padding:0 8px 0 12px","background:#111827","color:#fff","cursor:grab"
+  ].join(";");
+  var title = document.createElement('div');
+  title.textContent = "Live Chat";
+  title.style.cssText = "font:600 14px/1 system-ui;";
+  var btns = document.createElement('div');
+  btns.style.cssText = "display:flex;gap:6px;";
+  function makeBtn(label, bg, tip){
+    var b = document.createElement('button');
+    b.type="button"; b.textContent=label; b.title=tip||label;
+    b.style.cssText = ["border:0","border-radius:10px","padding:6px 10px","cursor:pointer","font:600 12px/1 system-ui","color:#fff","background:"+bg].join(";");
+    b.setAttribute("data-nodrag","1");
+    return b;
+  }
+  var minimizeBtn = makeBtn("–", "#6b7280", "Minimize");
+  var closeBtn    = makeBtn("×", "#ef4444", "Close");
+  btns.appendChild(minimizeBtn); btns.appendChild(closeBtn);
+  header.appendChild(title); header.appendChild(btns);
+
+  var iframeWrap = document.createElement('div');
+  iframeWrap.style.cssText = "width:100%;height:calc(100% - 44px);";
+  var iframe = document.createElement('iframe');
+  iframe.src   = IFRAME_URL;
+  iframe.title = "Chat";
+  iframe.allow = "clipboard-read; clipboard-write; microphone; camera; autoplay";
+  iframe.style.cssText = "width:100%;height:100%;border:0;display:block;";
+  iframeWrap.appendChild(iframe);
+
+  panel.appendChild(header); panel.appendChild(iframeWrap);
+  document.body.appendChild(panel);
+
+  // ===== Position helpers =====
+  function applyBubblePos(pos){ bubble.style.left=pos.left+"px"; bubble.style.top=pos.top+"px"; bubble.style.right="auto"; bubble.style.bottom="auto"; }
+  function resetBubble(){ bubble.style.left="auto"; bubble.style.top="auto"; bubble.style.right="20px"; bubble.style.bottom="20px"; }
+  function ensureBubble(pos){
+    var w=56,h=56,pad=8,maxL=innerWidth-w-pad,maxT=innerHeight-h-pad;
+    pos.left = clamp(pos.left ?? (innerWidth - w - 20), pad, maxL);
+    pos.top  = clamp(pos.top  ?? (innerHeight - h - 20), pad, maxT);
+    return pos;
+  }
+  function applyPanelPos(pos){ panel.style.left=pos.left+"px"; panel.style.top=pos.top+"px"; panel.style.right="auto"; panel.style.bottom="auto"; }
+  function ensurePanel(pos){
+    var w=panel.offsetWidth||W,h=panel.offsetHeight||H,pad=8,maxL=innerWidth-w-pad,maxT=innerHeight-h-pad;
+    pos.left = clamp(pos.left ?? (innerWidth - w - 20), pad, Math.max(pad,maxL));
+    pos.top  = clamp(pos.top  ?? (innerHeight - h - 90), pad, Math.max(pad,maxT));
+    return pos;
+  }
+  function resetPanelDock(){
+    var isMobile = Math.min(innerWidth, innerHeight) < 640;
+    if(isMobile){
+      panel.style.right="0"; panel.style.bottom="0";
+      panel.style.width="100vw"; panel.style.height="70vh";
+      panel.style.borderRadius="14px 14px 0 0"; panel.style.left="auto"; panel.style.top="auto";
+    }else{
+      panel.style.right="20px"; panel.style.bottom="90px";
+      panel.style.width=W+"px"; panel.style.height=H+"px";
+      panel.style.borderRadius="16px"; panel.style.left="auto"; panel.style.top="auto";
+    }
+  }
+
+  // ===== Draggable =====
+  function makeDraggable(el, opts){
+    var handle=opts?.handle||el, onStop=opts?.onStop||function(){}, getPos=opts?.getPos||(()=>({left:el.offsetLeft,top:el.offsetTop})), setPos=opts?.setPos||((p)=>{el.style.left=p.left+"px";el.style.top=p.top+"px";});
+    var drag=false,sx=0,sy=0,startL=0,startT=0,moved=false;
+    function interactive(t){ return t.closest && t.closest('button,a,input,textarea,select,[data-nodrag]'); }
+    function start(e){ if(interactive(e.target))return; var p=("touches" in e)?e.touches[0]:e; drag=true;moved=false;handle.style.cursor="grabbing"; sx=p.clientX;sy=p.clientY; var cur=getPos(); startL=cur.left; startT=cur.top; e.preventDefault(); }
+    function move(e){ if(!drag)return; var p=("touches" in e)?e.touches[0]:e; var dx=p.clientX-sx,dy=p.clientY-sy; if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true; setPos({left:startL+dx, top:startT+dy}); e.preventDefault(); }
+    function end(){ if(!drag)return; drag=false; handle.style.cursor="grab"; onStop(moved); }
+    handle.addEventListener('mousedown', start);  addEventListener('mousemove', move); addEventListener('mouseup', end);
+    handle.addEventListener('touchstart', start, {passive:false}); addEventListener('touchmove', move, {passive:false}); addEventListener('touchend', end); addEventListener('touchcancel', end);
+  }
+
+  // ===== Open/Close/Minimize =====
+  function setPanelVisible(show){ panel.style.display = show ? "block" : "none"; var st=load(STATE_KEY,{}); st.open=!!show; save(STATE_KEY,st); }
+  function openPanel(){
+    if(Date.now()-lastPong>STALE_MS){ softReloadIframe(true); }
+    setPanelVisible(true);
+    var saved=load(PPOS_KEY,null); if(saved){ saved=ensurePanel(saved); applyPanelPos(saved); } else { resetPanelDock(); }
+  }
+  function minimizePanel(){ setPanelVisible(false); }
+  function closePanel(){ setPanelVisible(false); del(PPOS_KEY); del(BPOS_KEY); resetPanelDock(); resetBubble(); }
+
+  var justDragged=false;
+  bubble.addEventListener('click', function(){ if(justDragged){ justDragged=false; return; } var isOpen=(panel.style.display!=="none"); setPanelVisible(!isOpen); if(!isOpen) openPanel(); });
+  (function tapToOpen(){
+    var sx=0,sy=0,tapped=false,moved=false;
+    bubble.addEventListener('touchstart', e=>{ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; tapped=true; moved=false; }, {passive:false});
+    bubble.addEventListener('touchmove', e=>{ var t=e.touches[0]; if(Math.abs(t.clientX-sx)>6||Math.abs(t.clientY-sy)>6)moved=true; }, {passive:false});
+    bubble.addEventListener('touchend', ()=>{ if(!tapped)return; if(!moved && !justDragged){ var isOpen=(panel.style.display!=="none"); setPanelVisible(!isOpen); if(!isOpen) openPanel(); } tapped=false;moved=false;justDragged=false; });
+    bubble.addEventListener('touchcancel', ()=>{ tapped=false;moved=false; });
+  })();
+  minimizeBtn.addEventListener('click', e=>{ e.stopPropagation(); minimizePanel(); });
+  closeBtn.addEventListener('click', e=>{ e.stopPropagation(); closePanel(); });
+  document.addEventListener('keydown', e=>{ if(e.key==="Escape") closePanel(); });
+
+  addEventListener('resize', function(){
+    var bpos=load(BPOS_KEY,null); if(bpos){ bpos=ensureBubble(bpos); applyBubblePos(bpos); save(BPOS_KEY,bpos); }
+    var ppos=load(PPOS_KEY,null); if(ppos && panel.style.display!=="none"){ ppos=ensurePanel(ppos); applyPanelPos(ppos); save(PPOS_KEY,ppos); }
+  });
+
+  // NEW: re-dock panel on orientation changes (prevents off-screen on rotate)
+  addEventListener('orientationchange', function(){
+    if (panel.style.display !== "none") {
+      resetPanelDock();
+    }
+  });
+
+  (function initBubble(){ var pos=load(BPOS_KEY,null); if(pos){ pos=ensureBubble(pos); applyBubblePos(pos); } })();
+  (function initPanel(){ var st=load(STATE_KEY,{}); if(st.open){ openPanel(); setPanelVisible(true); } })();
+
+  makeDraggable(bubble,{
+    getPos:()=>{ var r=bubble.getBoundingClientRect(); return {left:r.left, top:r.top}; },
+    setPos:(p)=>{ var pos=ensureBubble(p); applyBubblePos(pos); save(BPOS_KEY,pos); },
+    onStop:(m)=>{ justDragged=!!m; setTimeout(()=>{ justDragged=false; },60); }
+  });
+  makeDraggable(panel,{
+    handle:header,
+    getPos:()=>{ var r=panel.getBoundingClientRect(); return {left:r.left, top:r.top}; },
+    setPos:(p)=>{ var pos=ensurePanel(p); applyPanelPos(pos); save(PPOS_KEY,pos); }
+  });
+
+  // ===== Watchdog / auto-refresh (no origin restriction) =====
+  window.__travellChatWatchdogActive = true;
+
+  var lastPong = Date.now();
+  var STALE_MS = 12000;        // 12s no pong → soft reload iframe
+  var TICK_MS  = 3000;         // ping cadence
+  var softReloadsInRow = 0;
+  var MAX_SOFT_BEFORE_HARD = 2;
+  var reloading = false;
+
+  // Accept pongs from any origin (multi-host support)
+  addEventListener('message', function(ev){
+    var d = ev.data || {};
+    if(d && d.kind === 'pong' && (!d.site_key || d.site_key === SITE_KEY)){
+      lastPong = Date.now();
+      softReloadsInRow = 0;
+    }
+  });
+
+  iframe.addEventListener('load', function(){
+    lastPong = Date.now();
+    softReloadsInRow = 0;
+    reloading = false;
+  });
+
+  function pingIframe(){
+    try{
+      if (iframe && iframe.contentWindow) {
+        // targetOrigin="*" so the child receives it regardless of where it’s hosted
+        iframe.contentWindow.postMessage({kind:"ping", site_key:SITE_KEY}, "*");
+      }
+    }catch(_){}
+  }
+  function softReloadIframe(immediate){
+    if(reloading) return;
+    reloading = true; softReloadsInRow++;
+    var sep = IFRAME_URL.indexOf("?") === -1 ? "?" : "&";
+    iframe.src = IFRAME_URL + sep + "ts=" + Date.now(); // cache-bust
+    if(!immediate) setTimeout(function(){ reloading=false; }, 5000); else reloading=false;
+  }
+  function hardReloadIframe(){
+    if(reloading) return;
+    reloading = true; softReloadsInRow = 0;
+    try{ iframeWrap.removeChild(iframe); }catch(_){}
+    iframe = document.createElement('iframe');
+    iframe.src = IFRAME_URL + (IFRAME_URL.indexOf("?") === -1 ? "?" : "&") + "ts=" + Date.now();
+    iframe.allow = "clipboard-read; clipboard-write; microphone; camera; autoplay";
+    iframe.title = "Chat";
+    iframe.style.cssText = "width:100%;height:100%;border:0;display:block;";
+    iframeWrap.appendChild(iframe);
+    iframe.addEventListener('load', function(){ lastPong = Date.now(); reloading = false; });
+  }
+
+  setInterval(function(){
+    pingIframe();
+    var stale = (Date.now() - lastPong) > STALE_MS;
+    if(stale){
+      if(softReloadsInRow >= MAX_SOFT_BEFORE_HARD){ hardReloadIframe(); }
+      else { softReloadIframe(false); }
+    }
+  }, TICK_MS);
+
+  addEventListener('visibilitychange', function(){
+    if(document.visibilityState === "visible" && (Date.now()-lastPong)>STALE_MS){ softReloadIframe(true); }
+  });
+  addEventListener('online', function(){
+    if((Date.now()-lastPong)>STALE_MS){ softReloadIframe(true); }
+  });
+})();
+</script>
+<!-- ===================================================================== -->
+
+
+{% endif %}

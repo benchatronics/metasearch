@@ -1,0 +1,1320 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}Orbitpedia - Magic of Relaxation{% endblock %}
+
+{% block extra_head %}
+
+
+
+<style>
+
+/* desktop + mobile */
+:root{
+  --hero-top-desktop: 18vh;   /* how high from the top on desktop */
+  --hero-top-mobile:  12vh;   /* how high from the top on phones */
+}
+/* ================================
+   PARTNERS (full-bleed) — Replacement
+   Targets ONLY the .partners section below
+   ================================ */
+
+:root{
+  --brand: #0c3b8e;
+  --ink: #111827;
+  --muted: #6b7280;
+  --partners-bg: #f8fbff;      /* light background for high logo contrast */
+  --pill-bg: #ffffff;          /* pill chip background */
+  --pill-border: rgba(0,0,0,.08);
+}
+
+/* Band */
+.partners.full-bleed{
+  background: var(--partners-bg);
+  color: var(--ink);
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border-top: 1px solid rgba(0,0,0,.04);
+  border-bottom: 1px solid rgba(0,0,0,.04);
+}
+
+/* Inner container spacing */
+.partners .container{
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* Header line: “Trusted by” pill */
+.partners .partners-head{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.partners .pill{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.06);
+}
+
+/* Screen-reader-only helper (kept in case your template uses it) */
+.partners .sr-only{
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,1px,1px);
+  white-space: nowrap; border: 0;
+}
+
+/* Logo row — mobile-first grid */
+.partners .logo-row{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 16px 24px;
+  align-items: center;
+  justify-items: center;
+}
+
+/* Logo images: clear and consistent sizing */
+.partners .logo-row img{
+  display: block;
+  max-width: 160px;
+  max-height: 28px;          /* mobile height */
+  width: auto;
+  height: auto;
+  opacity: 1;
+  filter: none;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.partners .logo-row img:hover{
+  transform: translateY(-1px);
+}
+
+/* Tablet */
+@media (min-width: 640px){
+  .partners .container{
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  .partners .logo-row{
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 18px 32px;
+  }
+  .partners .logo-row img{
+    max-height: 32px;
+    max-width: 180px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px){
+  .partners .container{
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .partners .logo-row{
+    gap: 20px 48px;
+  }
+  .partners .logo-row img{
+    max-height: 36px;
+    max-width: 200px;
+  }
+}
+
+/* Motion-safe */
+@media (prefers-reduced-motion: reduce){
+  .partners .logo-row img{ transition: none; }
+}
+
+
+
+/* end of partners */
+
+/* Full-bleed hero everywhere */
+.hero { position: relative; overflow: hidden; }
+.hero .frame{
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border-radius: 0;
+  min-height: 72vh; /* keep it tall */
+}
+/* avoid sideways scroll caused by 100vw */
+html, body { overflow-x: hidden; }
+/* if your hero uses inner containers, kill their side padding */
+.hero .container,
+.hero .container-full { padding: 0 !important; }
+
+
+/* === Premium Facilities  === */
+#facilities .fac-head {
+  color: #0c3b8e;
+  font-size: 24px;
+  margin: 0 0 40px;
+  font-weight: 700;
+}
+
+/* timeline variables */
+#facilities .timeline{
+  --circle: 30px;
+  --line: 2px;
+  --gap: 50px;
+  position: relative;
+  margin-left: 30px;
+}
+
+/* Each step owns its vertical segment so the line stops exactly at the last dot */
+#facilities .step {
+  position: relative;
+  margin-bottom: var(--gap);
+  padding-left: 40px;
+}
+
+/* Vertical segment (hidden on last step) */
+#facilities .step:not(:last-child)::after{
+  content: '';
+  position: absolute;
+  left: 13px;                 /* centers under the dot (30px/2 - 2px offset) */
+  top: var(--circle);         /* starts right below the dot */
+  bottom: calc(var(--gap) * -1); /* extends through the gap to the next dot */
+  width: var(--line);
+  background: #0c3b8e;
+}
+
+#facilities .circle {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  background: #0c3b8e;
+  color: #fff;
+  border-radius: 50%;
+  width: var(--circle);
+  height: var(--circle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+#facilities .title {
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 5px;
+  color:#111;
+}
+
+#facilities .desc {
+  color: #777;
+  font-size: 14px;
+}
+
+</style>
+
+<style>
+/* ===== ORBITPEDIA MOBILE FIX (≤ 639px) — paste inside template ===== */
+@media (max-width: 639px){
+  .hero .center{
+    justify-content: flex-start !important;
+    padding-top: var(--hero-top-mobile) !important;
+  }
+}
+
+/* Tighten the space before the Explore pill */
+.hero .trust-pill{
+  margin-top: 12px !important;  /* was ~24px */
+}
+
+/* Optional: reduce headline top margin if any default applies */
+.hero .headline{ margin-top: 0 !important; }
+
+@media (max-width: 639px){
+
+  /* Safe offset under sticky header */
+  :root { --header-h: 64px; }
+  .hero{
+    margin-top: calc(var(--header-h) * -1);
+    padding-top: var(--header-h);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Keep the hero tall even if anything goes absolute */
+  .hero .frame{
+    position: relative;
+    min-height: 72vh;         /* tweak 60–85vh if you want */
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  /* Make your <img class="bg"> fill the frame reliably on phones */
+  .hero img.bg{
+    position: absolute;       /* pin to the frame */
+    inset: 0;
+    width: 100%;
+    height: 100% !important;  /* beats any global img{height:auto !important;} */
+    object-fit: cover;
+    object-position: 50% 30%;
+    display: block !important;/* defeats any accidental display:none */
+    z-index: 0;
+  }
+
+  /* Ensure overlay & text sit above the image */
+  .hero .overlay{
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,.25), rgba(0,0,0,0));
+  }
+  .hero .center{
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 16px; text-align: center;
+  }
+
+  /* Headline / subhead sizing (does NOT affect your JS) */
+  .headline{ color:#fff; font-weight:800; line-height:1.15; font-size:26px; }
+  .subhead{ color:#cfe0ff; margin-top:8px; font-size:14px; max-width:40ch; }
+  .cursor{ display:inline-block; width:10px; color:#fff; animation: blink 1s steps(1) infinite; }
+  @keyframes blink{ 50% { opacity: 0; } }
+
+  /* Trust pill touch-ups (optional, safe) */
+  .trust-pill{
+    margin-top:20px; display:inline-flex; align-items:center; gap:10px;
+    background:#fff; color:#111; border-radius:999px; padding:8px 10px 8px 12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15); max-width:92vw;
+  }
+  .avatars{ display:flex; margin-right:-6px; }
+  .avatars img{
+    width:28px; height:28px; border-radius:999px; object-fit:cover;
+    box-shadow:0 0 0 2px #fff; margin-left:-6px;
+  }
+  .trust-pill .btn{ padding:8px 12px; border-radius:999px; }
+
+  /* Gentle stacking for other sections (won't break layout) */
+  .container{ padding-left:16px; padding-right:16px; }
+  section{ padding:32px 0; }
+
+  .logo-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:20px 0; }
+  .logo-grid img{ max-height:28px; max-width:140px; opacity:.85; }
+
+  .grid2{ display:grid; gap:20px; } /* facilities 1-column on mobile */
+  .iris{ position:relative; overflow:hidden; border-radius:24px; height:320px; }
+  .iris img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+
+  .perk-grid{ display:grid; gap:24px; }
+  .perk-card{ height:320px; border-radius:20px; }
+
+
+/* Headline you already have:
+.reviews h3{ font-size:24px; font-weight:800; margin:0 0 6px; text-align:center; }
+.review-card{ border-radius:16px; padding:20px; } */
+
+/* Carousel shell */
+#reviews .carousel{
+  position: relative;
+  max-width: 760px;
+  margin: 24px auto 0;
+}
+
+#reviews .carousel-viewport{
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+#reviews .carousel-track{
+  display: flex;
+  will-change: transform;
+  transition: transform 400ms ease;
+}
+
+/* A single slide */
+#reviews .slide{
+  min-width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #bfdbfe;
+}
+
+#reviews .rev-text{ color:#374151; margin:0; }
+#reviews .rev-meta{
+  display:flex; align-items:center; gap:10px; justify-content:center; margin-top:12px;
+}
+#reviews .rev-meta img{
+  width:40px; height:40px; border-radius:999px; object-fit:cover;
+}
+
+/* Nav buttons */
+#reviews .nav{
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.1);
+  background: #fff; color:#111; font-size: 20px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+}
+#reviews .nav:hover{ filter: brightness(.98); }
+#reviews .nav.prev{ left: -10px; }
+#reviews .nav.next{ right: -10px; }
+
+/* Dots */
+#reviews .dots{
+  display:flex; gap:8px; justify-content:center; margin-top:12px;
+}
+#reviews .dots button{
+  width:8px; height:8px; border-radius:999px; border:none; background:#cbd5e1; cursor:pointer;
+}
+#reviews .dots button[aria-selected="true"]{ background:#0c3b8e; }
+
+/* Mobile safe tweaks */
+@media (max-width: 639px){
+  #reviews .nav.prev{ left: 6px; }
+  #reviews .nav.next{ right: 6px; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  #reviews .carousel-track{ transition: none; }
+}
+
+  .reviews h3{ font-size:24px; font-weight:800; margin:0 0 6px; text-align:center; }
+  .review-card{ border-radius:16px; padding:20px; }
+
+  .stats{ display:grid; grid-template-columns:1fr; }
+  .stat{ padding:28px 16px; text-align:center; }
+  .stat + .stat{ border-top:1px solid rgba(0,0,0,.08); }
+  .stat-num{ font-size:40px; line-height:1; }
+
+/* === CTA: mobile-first polish + slow sequential reveal (≤ 639px) === */
+@media (max-width: 639px){
+  #cta .cta{
+    padding: 20px 16px;
+    border-radius: 24px;
+    position: relative; overflow: hidden;
+    border: 1px solid #fde68a; background: #fff0c2;
+  }
+
+  /* Stack: text first, image second */
+  #cta .cta-grid{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Brand chip look */
+  #cta .brand-chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--brand, #0c3b8e);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* Typographic scale for mobile */
+  #cta h3{
+    margin: 10px 0 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 800;
+    color: #111;
+  }
+  #cta p{
+    margin-top: 8px;
+    font-size: 14px;
+    color: #374151;
+  }
+
+  /* Button: full width, comfy tap target */
+  #cta .actions .btn{
+    display: inline-flex;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  /* Image treatment */
+  #cta .media-frame{
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #fde68a;
+  }
+  #cta .media-frame img{
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  /* --- Sequential reveal (like footer, but slower) --- */
+  #cta .seq{
+    opacity: 0;
+    transform: translateX(40px);
+    transition: transform 700ms ease, opacity 700ms ease;
+    will-change: transform, opacity;
+  }
+  #cta.in-view .seq{
+    opacity: 1;
+    transform: translateX(0);
+  }
+  /* Stagger: brand → h3 → p → button */
+  #cta.in-view .cta-copy > .seq:nth-child(1){ transition-delay: 0ms; }
+  #cta.in-view .cta-copy > .seq:nth-child(2){ transition-delay: 260ms; }
+  #cta.in-view .cta-copy > .seq:nth-child(3){ transition-delay: 520ms; }
+  #cta.in-view .cta-copy > .seq:nth-child(4){ transition-delay: 780ms; }
+
+  /* Motion-safe */
+  @media (prefers-reduced-motion: reduce){
+    #cta .seq{ transition: none; transform: none; opacity: 1; }
+  }
+}
+
+
+  footer{ margin-top:48px; }
+  .foot-grid{ display:grid; gap:24px; grid-template-columns:1fr; }
+  .foot a{ color:#fff; text-decoration:none; }
+}
+
+/* ==== Fix: Trust pill fits inside on phones (≤ 639px) ==== */
+@media (max-width: 639px){
+  /* Give the hero center a tiny bit more side room */
+  .hero .center{ padding: 0 12px; }
+
+  /* The pill itself: allow wrapping + cap width to viewport */
+  .trust-pill{
+    max-width: calc(100vw - 24px);     /* never spill horizontally */
+    width: fit-content;                 /* shrink to its content */
+    margin-inline: auto;                /* center it */
+    padding: 8px 12px;                  /* slightly tighter */
+    gap: 8px 10px;                      /* row x column gaps */
+    flex-wrap: wrap;                    /* allow line break */
+    justify-content: center;            /* center items when wrapped */
+  }
+
+  /* Avatars: remove the left “poke out” from negative margin */
+  .avatars{ margin-right: 0; }
+  .avatars img{ width: 28px; heigh
+
+/* ==== Mobile full-bleed HERO (≤ 639px) ==== */
+@media (max-width: 639px){
+  /* Prevent horizontal scroll created by full-bleed math */
+  html, body { overflow-x: hidden; }
+
+  /* Kill any side padding inside the hero */
+  .hero .container,
+  .hero .container-full { padding: 0 !important; }
+
+  /* Make the frame span the entire viewport width */
+  .hero .frame{
+    position: relative;
+    width: 100vw;                             /* take full viewport width */
+    margin-left: calc(50% - 50vw);            /* pull left edge to screen edge */
+    margin-right: calc(50% - 50vw);           /* pull right edge to screen edge */
+    min-height: 72vh;                          /* keep it tall on phones */
+    border-radius: 0 !important;               /* no rounded corners at edges */
+    overflow: hidden;
+  }
+
+  /* If you see a faint edge because of shadow, drop it on mobile */
+  .hero .frame.shadow{ box-shadow: none !important; }
+
+  /* Ensure the hero <img> fills the frame completely */
+  .hero img.bg{
+    position: absolute; inset: 0;
+    width: 100%; height: 100% !important;
+    object-fit: cover; object-position: 50% 30%;
+    display: block !important;
+  }
+
+  /* Keep overlay & content above the image */
+  .hero .overlay{ position:absolute; inset:0; z-index:1; }
+  .hero .center{
+    position:absolute; inset:0; z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 0 12px; text-align:center;
+  }
+}
+
+
+</style>
+
+ <style>
+  :root{
+    --brand:#0c3b8e;--accent:#ffcc00;--cream:#fff4dd;--ink:#111827;--muted:#6b7280;
+    --header-h:64px; /* adjust if your sticky header height changes */
+  }
+  body{background:var(--cream)}
+
+  /* Boxed container for centered content */
+  .container{max-width:1200px;margin:0 auto;padding:0 16px}
+
+  /* Full-bleed helpers */
+  .container-full{max-width:none;margin:0;padding:0}
+  .full-bleed{
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
+  }
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none}
+  .shadow{box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .rounded-xl{border-radius:24px}
+  .rounded-2xl{border-radius:32px}
+
+  /* ================= HERO ================= */
+/* === HERO: full-bleed on both sides (desktop) === */
+
+@media (min-width: 640px){
+  .hero .center{
+    justify-content: flex-start !important;   /* stop true centering */
+    padding-top: var(--hero-top-desktop) !important;
+  }
+}
+
+@media (min-width:1024px){
+  .hero .frame{
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
+    border-radius:0;
+  }
+}
+
+  /* kill generic section padding for hero and make it sit under sticky header neatly */
+  section.hero{padding:0;margin:0}
+  .hero{
+    position:relative;overflow:hidden;
+    margin-top:calc(var(--header-h) * -1); /* lift under sticky bar */
+    padding-top:var(--header-h);           /* avoid being hidden */
+  }
+  .hero .frame{position:relative;border-radius:0;overflow:hidden}
+  .hero img.bg{display:block;width:100%;height:100vh;object-fit:cover;object-position:50% 30%}
+  .hero .overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.25),rgba(0,0,0,0))}
+  .hero .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
+
+  .headline{color:#fff;text-align:center;font-weight:800;line-height:1.1;font-size:28px}
+  @media(min-width:768px){.headline{font-size:52px}}
+  .subhead{color:#cfe0ff;text-align:center;max-width:780px;margin:10px auto 0;font-size:14px}
+  @media(min-width:768px){.subhead{font-size:16px}}
+  .cursor{display:inline-block;width:10px;color:#fff;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .trust-pill{margin-top:24px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;padding:8px 8px 8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .avatars{display:flex;margin-right:-6px}
+  .avatars img{width:32px;height:32px;border-radius:999px;object-fit:cover;box-shadow:0 0 0 2px #fff;margin-left:-6px}
+
+  /* ================= PARTNERS (full-bleed band) ================= */
+  .partners{margin-top:24px;background:var(--brand);color:#fff}
+  .logo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;place-items:center;padding:24px 0}
+  @media(min-width:640px){.logo-grid{grid-template-columns:repeat(4,1fr)}}
+  .logo-grid img{max-height:32px;max-width:160px;opacity:.8;transition:opacity .25s}
+  .logo-grid img:hover{opacity:1}
+
+  /* ================= SECTIONS (boxed by default) ================= */
+  section{padding:48px 0} /* generic vertical rhythm */
+  /* hero already overrides this above */
+
+  .grid2{display:grid;gap:24px}
+  @media(min-width:768px){.grid2{grid-template-columns:1fr 1fr;gap:32px}}
+  .iris{border-radius:32px;overflow:hidden;position:relative;height:380px}
+  .iris img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .timeline{position:relative;height:100%}
+  .timeline .line{position:absolute;left:24px;top:8px;bottom:8px;width:3px;background:#60a5fa}
+  .timeline ol{list-style:none;margin:0;padding:0 0 0 36px}
+  .timeline li{position:relative;margin-bottom:18px;padding-left:28px}
+  .badge{position:absolute;left:10px;top:0;width:32px;height:32px;border-radius:999px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 0 0 4px var(--cream)}
+  .facility-title{font-weight:700}
+  .facility-copy{color:#4b5563;font-size:14px;max-width:420px}
+
+  /* Lift the Explore Now button in the first perk card slightly */
+  #perks .perk-card:first-child .content{ padding-bottom:20px; } /* add breathing room at bottom */
+  #perks .perk-card:first-child .content > div:last-child{ margin-bottom:8px; } /* nudge the row up */
+  #perks .perk-card:first-child .content a.btn{ transform:translateY(-6px); } /* tiny lift of the button */
+
+  /* Perks */
+  .perk-grid{display:grid;gap:40px}
+  @media(min-width:768px){.perk-grid{grid-template-columns:1fr 1fr}}
+  .perk-card{position:relative;border:1px solid #bfdbfe;border-radius:24px;overflow:hidden;height:340px;box-shadow:0 20px 40px rgba(0,0,0,.12)}
+  .perk-card .veil{position:absolute;inset:0;background:rgba(255,255,255,.7);backdrop-filter:blur(3px)}
+  .perk-card .content{position:relative;height:90%;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+
+/* ================= PERKS — Tablet & Desktop ================= */
+
+/* Tablet ≥ 640px */
+@media (min-width: 640px){
+  #perks .perk-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;   /* two-up */
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  #perks .perk-card{
+    position: relative;
+    height: 380px;                    /* taller than mobile */
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid #bfdbfe;
+    background: #fff;
+  }
+
+  #perks .perk-card img{
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 50%;
+    transform: scale(1);
+    transition: transform .6s ease;
+  }
+
+  #perks .perk-card .veil{
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.25), rgba(255,255,255,0));
+    pointer-events: none;
+    transition: background .4s ease, opacity .4s ease;
+  }
+
+  /* Content block sits inside the card */
+  #perks .perk-card .content{
+    position: relative;
+    z-index: 1;
+    height: 50%;
+    padding: 24px;
+    display: grid;
+    grid-template-rows: 1fr auto;    /* text stack + CTA row */
+    gap: 16px;
+    align-items: end;
+  }
+
+  /* CTA alignment */
+  #perks .perk-card .content > div:last-child{
+    display: flex; justify-content: flex-end;
+  }
+  #perks .perk-card .content a.btn{
+    border-radius: 999px;
+    padding: 10px 16px;
+  }
+
+  /* Hover polish (tablet/desktop) */
+  #perks .perk-card:hover img{ transform: scale(1.05); }
+  #perks .perk-card:hover .veil{ background: rgba(255,255,255,.4); }
+
+  /* Text readability on image cards */
+  #perks .perk-card:first-child .content p{ color: #374151; }
+}
+
+/* Desktop ≥ 1024px */
+@media (min-width: 1024px){
+  #perks .perk-grid{ gap: 36px; }
+
+  #perks .perk-card{
+    height: 420px;
+    border-radius: 28px;
+  }
+  #perks .perk-card .content{ padding: 28px; gap: 18px; }
+
+  /* Slightly stronger hover on larger screens */
+  #perks .perk-card:hover img{ transform: scale(1.08); }
+}
+
+/* Large Desktop ≥ 1280px (optional refinement) */
+@media (min-width: 1280px){
+  #perks .perk-card{ height: 460px; }
+  #perks .perk-card .content{ padding: 32px; }
+}
+
+
+  /* Reviews */
+  /* Headline you already have:
+.reviews h3{ font-size:24px; font-weight:800; margin:0 0 6px; text-align:center; }
+.review-card{ border-radius:16px; padding:20px; } */
+
+/* Carousel shell */
+#reviews .carousel{
+  position: relative;
+  max-width: 760px;
+  margin: 24px auto 0;
+}
+
+#reviews .carousel-viewport{
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+#reviews .carousel-track{
+  display: flex;
+  will-change: transform;
+  transition: transform 400ms ease;
+}
+
+/* A single slide */
+#reviews .slide{
+  min-width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #bfdbfe;
+}
+
+#reviews .rev-text{ color:#374151; margin:0; }
+#reviews .rev-meta{
+  display:flex; align-items:center; gap:10px; justify-content:center; margin-top:12px;
+}
+#reviews .rev-meta img{
+  width:40px; height:40px; border-radius:999px; object-fit:cover;
+}
+
+/* Nav buttons */
+#reviews .nav{
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.1);
+  background: #fff; color:#111; font-size: 20px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+}
+#reviews .nav:hover{ filter: brightness(.98); }
+#reviews .nav.prev{ left: -10px; }
+#reviews .nav.next{ right: -10px; }
+
+/* Dots */
+#reviews .dots{
+  display:flex; gap:8px; justify-content:center; margin-top:12px;
+}
+#reviews .dots button{
+  width:8px; height:8px; border-radius:999px; border:none; background:#cbd5e1; cursor:pointer;
+}
+#reviews .dots button[aria-selected="true"]{ background:#0c3b8e; }
+
+/* Mobile safe tweaks */
+@media (max-width: 639px){
+  #reviews .nav.prev{ left: 6px; }
+  #reviews .nav.next{ right: 6px; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  #reviews .carousel-track{ transition: none; }
+}
+
+  .reviews h3{font-size:28px;font-weight:800;margin:0 0 6px}
+  .review-card{border:1px solid #bfdbfe;border-radius:16px;background:#fff;padding:24px}
+
+  /* Luxury Stats */
+  .stats-wrap{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:24px}
+  .stats-top{position:relative;height:2px;background:linear-gradient(90deg,var(--accent),#ffd84d,transparent)}
+  .stats{display:grid;grid-template-columns:1fr}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}
+  .stat{padding:40px;text-align:center}
+  @media(min-width:640px){.stat+.stat{border-left:1px solid rgba(0,0,0,.08)}}
+  .stat-label{color:#6b7280;text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:center}
+  .stat-num{margin-top:8px;font-weight:800;color:#111;font-size:48px;line-height:1}
+  @media(min-width:1024px){.stat-num{font-size:64px}}
+  .stat-sub{margin-top:6px;color:#6b7280;font-size:12px}
+
+  /* CTA */
+  .cta{background:#fff0c2;border:1px solid #fde68a;border-radius:32px;position:relative;overflow:hidden}
+  .cta .yellow{position:absolute;right:-64px;top:-64px;width:220px;height:220px;border-radius:999px;background:none;}
+  .cta .green{position:absolute;right:80px;bottom:24px;width:100px;height:100px;border-top-left-radius:64px;border-bottom-right-radius:64px}
+</style>
+
+
+{% endblock %}
+
+{% block content %}
+  <!-- HERO (full screen, full bleed) -->
+  <section class="hero full-bleed">
+    <div class="container-full">
+      <div class="frame shadow">
+        <img class="bg" src="{% static 'meta_search/images/hero-side2.png' %}" alt="Hero"/>
+        <div class="overlay"></div>
+        <div class="center">
+          <h1 id="type-head" class="headline"></h1>
+          <p id="type-sub" class="subhead"></p>
+          <span class="cursor">|</span>
+
+          <div class="trust-pill" style="margin-top:24px">
+            <div class="avatars">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop" alt="a"/>
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop" alt="b"/>
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop" alt="c"/>
+              <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=200&auto=format&fit=crop" alt="d"/>
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop" alt="e"/>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:6px;font-size:13px;color:#4b5563">
+              <span>Trusted by over</span>
+              <strong id="live-count" style="font-size:16px;color:#111"></strong>
+              <span>people</span>
+            </div>
+            <a href="#cta" class="btn" style="border-radius:999px">Explore Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+<!-- PARTNERS (full-bleed; professional strip) -->
+<section class="partners full-bleed" aria-labelledby="partners-title">
+  <div class="container">
+    <div class="partners-head">
+      <span class="pill">Trusted by</span>
+      <h4 id="partners-title" class="sr-only">Our partners</h4>
+    </div>
+    <!--incase you add other logo remive the inline they will set well -->
+    <ul class="logo-row" style="display:flex; justify-content:center; align-items:center; list-style:none; padding:0; margin:0;">
+  <li style="display:flex; justify-content:center; align-items:center;">
+    <img alt="meta_search" src="{% static 'meta_search/logos/logo 1 (2).png' %}" style="max-width:100px; height:auto; display:block;"/>
+  </li>
+</ul>
+
+
+  </div>
+</section>
+
+
+
+  <!-- FACILITIES (boxed) -->
+  <section id="facilities">
+    <div class="container-full grid2">
+         <!-- LEFT facilities box image -->
+      <div class="iris shadow">
+        <img id="iris-a" src="{% static 'meta_search/images/hero-side6.png' %}" alt="facility"/>
+        <img id="iris-b" src="{% static 'meta_search/images/overlookingvalley.png' %}" alt="facility next"/>
+      </div>
+
+    <!-- RIGHT: exact timeline -->
+    <div>
+      <h2 class="fac-head">Premium Facilities</h2>
+
+      <div class="timeline">
+        <div class="step">
+          <div class="circle">1</div>
+          <div class="title">Exclusive Sunset View</div>
+          <div class="desc">You Witness The Beauty of the World from your Room</div>
+        </div>
+
+        <div class="step">
+          <div class="circle">2</div>
+          <div class="title">Integrated Tourist Area</div>
+          <div class="desc">Tourism integration is enhancing travel experience</div>
+        </div>
+
+        <div class="step">
+          <div class="circle">3</div>
+          <div class="title">Nature-Inspired Pool</div>
+          <div class="desc">Serene Swimming Pool with a Touch of Paradise</div>
+        </div>
+      </div>
+    </div>
+
+
+
+    </div>
+  </section>
+
+  <!-- PERKS (boxed) -->
+  <section id="perks">
+    <div class="container perk-grid">
+      <div class="perk-card shadow">
+        <img src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1600&auto=format&fit=crop" alt="undercover" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+        <div class="veil"></div>
+        <div class="content">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;color:var(--brand);font-weight:700;font-size:18px">★ <span>Rate Apartments</span></div>
+            <p style="margin-top:8px;color:#374151;font-size:14px">Get to randomly rate apartment based on its view and aesthetic.</p>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <div style="color:var(--brand)">🎁</div>
+              <div>
+                <div style="font-weight:700;color:var(--brand)">Get Rewarded</div>
+                <p style="margin-top:6px;color:#374151;font-size:14px">Get rewarded for rating the apartments instantly.</p>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end"><a class="btn" href="{% url 'rewards' %}">Explore Now</a></div>
+        </div>
+      </div>
+      <div class="perk-card">
+        <img src="https://images.unsplash.com/photo-1501045661006-fcebe0257c3f?q=80&w=1600&auto=format&fit=crop" alt="room" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+      </div>
+    </div>
+  </section>
+
+<section id="reviews" class="reviews">
+  <div class="container" style="text-align:center">
+    <h3>Clients Review</h3>
+    <p style="color:#6b7280">See some honest reviews from our users on the platform</p>
+
+    <div class="carousel" aria-roledescription="carousel">
+      <div class="carousel-viewport">
+        <div class="carousel-track">
+          <!-- 10 slides -->
+          <article class="slide review-card shadow" aria-label="Review 1 of 10">
+            <p class="rev-text">I had a great experience—rewards came instantly after rating. Super smooth!</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1511367461989-f85a21fda167?q=80&w=200&auto=format&fit=crop" alt="James Loe" />
+              <strong>James Loe</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 2 of 10">
+            <p class="rev-text">Beautiful apartments and an easy process. I love the incentives.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop" alt="Amelia Chen" />
+              <strong>Amelia Chen</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 3 of 10">
+            <p class="rev-text">Support team is fast and helpful. Definitely recommending to friends.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop" alt="Derrick Cole" />
+              <strong>Derrick Cole</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 4 of 10">
+            <p class="rev-text">The UI is clean and the rewards make browsing fun.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop" alt="Rita Oguchi" />
+              <strong>Rita Mandy</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 5 of 10">
+            <p class="rev-text">Quick ratings, instant perks. Couldn’t ask for more.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?q=80&w=200&auto=format&fit=crop" alt="Sofia Mendes" />
+              <strong>Sofia Mendes</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 6 of 10">
+            <p class="rev-text">Found amazing stays I wouldn’t see elsewhere. Rewards = cherry on top.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=200&auto=format&fit=crop" alt="Noah Stein" />
+              <strong>Noah Stein</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 7 of 10">
+            <p class="rev-text">Love the curated options and the simple flow on mobile.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=200&auto=format&fit=crop" alt="Aisha Bello" />
+              <strong>Aisha Bello</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 8 of 10">
+            <p class="rev-text">Rating apartments is actually fun—and it pays!</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=200&auto=format&fit=crop" alt="Marco Rossi" />
+              <strong>Marco Rossi</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 9 of 10">
+            <p class="rev-text">Great selection and fast rewards. I’m hooked.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=200&auto=format&fit=crop" alt="Lina Park" />
+              <strong>Lina Park</strong>
+            </div>
+          </article>
+
+          <article class="slide review-card shadow" aria-label="Review 10 of 10">
+            <p class="rev-text">Hands down the easiest way to discover and earn.</p>
+            <div class="rev-meta">
+              <img src="https://images.unsplash.com/photo-1544006659-f0b21884ce1d?q=80&w=200&auto=format&fit=crop" alt="Yusuf Kareem" />
+              <strong>Yusuf Kareem</strong>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <button class="nav prev" aria-label="Previous review" type="button">‹</button>
+      <button class="nav next" aria-label="Next review" type="button">›</button>
+
+      <!-- Dots -->
+      <div class="dots" role="tablist" aria-label="Review pagination"></div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- LUXURY STATS (boxed) -->
+  <section>
+    <div class="container">
+      <div class="stats-wrap shadow" id="stats" style="overflow:hidden">
+        <div class="stats-top"></div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">👥 Happy Travelers</div>
+            <div class="stat-num" data-animate="count" data-start="0" data-end="28000" data-duration="1100">0</div>
+            <div class="stat-sub">last 12 months</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">🌍 Destinations</div>
+            <div class="stat-num" data-animate="count" data-start="0" data-end="120" data-duration="1100">0</div>
+            <div class="stat-sub">across 30+ countries</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">⭐ Average Rating</div>
+            <div class="stat-num" data-animate="count" data-start="0" data-end="95" data-duration="1100">0</div>
+            <div class="stat-sub">from 12k+ reviews</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- CTA (boxed) -->
+<section id="cta">
+  <div class="container">
+    <div class="cta shadow">
+      <!-- Decorative accents (optional) -->
+      <div class="yellow" aria-hidden="true"></div>
+      <div class="green" aria-hidden="true"></div>
+
+      <!-- Keep as a grid wrapper so desktop remains fine -->
+      <div class="cta-grid">
+        <!-- TEXT COLUMN (brand chip → h3 → body → button) -->
+        <div class="cta-copy">
+          <div class="brand-chip seq">Orbitpedia</div>
+          <h3 class="seq">Get your inspiration of luxury and get rewarded</h3>
+          <p class="seq">Embark on the adventure of a lifetime, where every step unveils new rewards and stories.</p>
+          <div class="actions seq">
+            <a class="btn" href="{% url 'signinreward' %}">Explore rewards</a>
+          </div>
+        </div>
+
+        <!-- IMAGE COLUMN -->
+        <div class="cta-media">
+          <div class="media-frame">
+            <img
+              src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?q=80&w=1600&auto=format&fit=crop"
+              alt="Living space"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    // Typewriter (two lines, loops)
+    const headText = "Experience The Magic Of Relaxation";
+    const subText = "Indulge in the epitome of coastal living as you discover the breathtaking beauty and unparalleled tranquility of luxury.";
+    const headEl = document.getElementById('type-head');
+    const subEl  = document.getElementById('type-sub');
+    let i = 0, full = headText + "\n" + subText; let typing;
+    function startTyping(){
+      headEl.textContent = ""; subEl.textContent = ""; i = 0;
+      typing = setInterval(()=>{
+        i++;
+        const slice = full.slice(0,i);
+        const parts = slice.split("\n");
+        headEl.textContent = parts[0] || '';
+        subEl.textContent  = parts[1] || '';
+        if(i>=full.length){ clearInterval(typing); setTimeout(startTyping, 2000); }
+      }, 40);
+    }
+    startTyping();
+
+    // Live counter 1 -> 500,000 (loops)
+    const counterEl = document.getElementById('live-count');
+    let c = 1; const cEnd = 500000; const tick = 20;
+    function stepCount(){ c++; if(c>cEnd) c=1; counterEl.textContent = c.toLocaleString(); }
+    setInterval(stepCount, tick);
+
+    // Stats count-up once on reveal
+    const statWrap = document.getElementById('stats');
+    const updaters = Array.from(document.querySelectorAll('[data-animate="count"]'));
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){
+        updaters.forEach(el=>{
+          const start = +el.dataset.start||0; const end=+el.dataset.end||0; const dur=+el.dataset.duration||1000;
+          const t0 = performance.now();
+          function tick(now){
+            const p = Math.min((now - t0)/dur,1);
+            const val = Math.floor(start + (end-start)*p);
+            el.textContent = val.toLocaleString();
+            if(p<1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+        obs.disconnect();
+      }})
+    },{threshold:.2});
+    obs.observe(statWrap);
+
+    // Iris crossfade
+    const A=document.getElementById('iris-a');
+    const B=document.getElementById('iris-b');
+    let showA=true;
+    setInterval(()=>{
+      if(showA){
+        B.style.clipPath='circle(0% at 50% 50%)';B.style.transition='clip-path 900ms ease-in-out';
+        requestAnimationFrame(()=>{B.style.clipPath='circle(150% at 50% 50%)'});
+      }else{
+        A.style.clipPath='circle(0% at 50% 50%)';A.style.transition='clip-path 900ms ease-in-out';
+        requestAnimationFrame(()=>{A.style.clipPath='circle(150% at 50% 50%)'});
+      }
+      showA=!showA;
+    },4000);
+  </script>
+
+  <!--cta features-->
+
+  <script>
+(function(){
+  const cta = document.getElementById('cta');
+  if(!cta) return;
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        cta.classList.add('in-view');         // play
+      }else{
+        cta.classList.remove('in-view');      // reset so it can replay
+        // Optional hard reset for reliability on older devices:
+        cta.querySelectorAll('.seq').forEach(el=>{
+          // force reflow so next enter replays cleanly
+          void el.offsetWidth;
+        });
+      }
+    });
+  }, { threshold: 0.25 }); // fire when ~25% visible
+
+  io.observe(cta);
+})();
+</script>
+<!--carousal for reviews -->
+<script>
+(function(){
+  const root = document.querySelector('#reviews .carousel');
+  if(!root) return;
+
+  const track = root.querySelector('.carousel-track');
+  const slides = Array.from(root.querySelectorAll('.slide'));
+  const prevBtn = root.querySelector('.nav.prev');
+  const nextBtn = root.querySelector('.nav.next');
+  const dotsWrap = root.querySelector('.dots');
+
+  let index = 0;
+  const len = slides.length;
+  let auto, isDragging = false, startX = 0, curX = 0, deltaX = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-label', 'Go to review ' + (i+1));
+    b.addEventListener('click', () => goTo(i, true));
+    dotsWrap.appendChild(b);
+  });
+
+  function update(){
+    track.style.transform = `translateX(${-index * 100}%)`;
+    dotsWrap.querySelectorAll('button').forEach((b, i)=>{
+      b.setAttribute('aria-selected', i === index ? 'true' : 'false');
+    });
+  }
+
+  function goTo(i, user){
+    index = (i + len) % len;
+    update();
+    if (user) restartAuto();
+  }
+
+  function next(){ goTo(index + 1); }
+  function prev(){ goTo(index - 1); }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // Touch/drag swipe
+  track.addEventListener('touchstart', onStart, {passive:true});
+  track.addEventListener('mousedown', onStart);
+  window.addEventListener('touchmove', onMove, {passive:false});
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('touchend', onEnd);
+  window.addEventListener('mouseup', onEnd);
+
+  function onStart(e){
+    isDragging = true;
+    startX = getX(e);
+    deltaX = 0;
+    stopAuto();
+  }
+  function onMove(e){
+    if(!isDragging) return;
+    curX = getX(e);
+    deltaX = curX - startX;
+    e.preventDefault();
+    // follow finger (10% of width = one slide); convert to %
+    track.style.transition = 'none';
+    const pct = (-index * 100) + (deltaX / track.clientWidth) * 100;
+    track.style.transform = `translateX(${pct}%)`;
+  }
+  function onEnd(){
+    if(!isDragging) return;
+    isDragging = false;
+    track.style.transition = '';
+    if (Math.abs(deltaX) > track.clientWidth * 0.15){
+      deltaX < 0 ? next() : prev();
+    } else {
+      update();
+    }
+    restartAuto();
+  }
+  function getX(e){ return e.touches ? e.touches[0].clientX : e.clientX; }
+
+  // Autoplay (pause on hover/focus)
+  function startAuto(){ auto = setInterval(next, 4000); }
+  function stopAuto(){ clearInterval(auto); }
+  function restartAuto(){ stopAuto(); startAuto(); }
+
+  root.addEventListener('mouseenter', stopAuto);
+  root.addEventListener('mouseleave', startAuto);
+  root.addEventListener('focusin', stopAuto);
+  root.addEventListener('focusout', startAuto);
+
+  // Pause when tab not visible
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden) stopAuto(); else startAuto();
+  });
+
+  // Init
+  update();
+  startAuto();
+
+  // Motion-safe
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    stopAuto();
+  }
+})();
+</script>
+
+
+{% endblock %}

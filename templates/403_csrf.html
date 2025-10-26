@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Action blocked (403)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#fafafa}
+  .box{max-width:720px;margin:12vh auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  h1{margin:0 0 10px;font-size:1.6rem} p{margin:8px 0;line-height:1.6} .btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid #ddd;text-decoration:none}
+  .primary{background:#111;color:#fff;border-color:#111}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Action blocked for your security</h1>
+    <p>We couldn’t verify this request (CSRF protection). Please refresh the page and try again.</p>
+
+    {% if reason %}
+      <p><strong>Technical note:</strong> {{ reason }}</p>
+    {% endif %}
+
+    <p>
+      <a class="btn primary" href="{{ request.META.HTTP_REFERER|default:'/' }}">Try again</a>
+      <a class="btn" href="/">Go home</a>
+    </p>
+  </div>
+</body>
+</html>

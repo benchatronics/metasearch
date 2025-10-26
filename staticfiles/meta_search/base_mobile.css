@@ -1,0 +1,70 @@
+/* MOBILE (≤ 639px) */
+@media (max-width: 639px){
+  /* fallbacks if :root not set elsewhere */
+  :root{ --header-h:64px; }
+
+  /* Layout rhythm */
+  .container{ padding: 0 12px; }
+
+  /* HERO */
+  section.hero{ padding:0; margin:0; }
+  .hero{
+    position:relative; overflow:hidden;
+    margin-top: calc(var(--header-h) * -1);
+    padding-top: var(--header-h);
+    min-height: 100svh; /* mobile-safe viewport height */
+  }
+  .hero .frame{
+    position:relative; border-radius:0; overflow:hidden;
+    min-height: inherit;
+  }
+  /* Make image cover fully without affecting page scroll */
+  .hero img.bg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover; object-position:50% 30%;
+    display:block; z-index:0;
+    pointer-events:none;
+  }
+  .hero .overlay{ position:absolute; inset:0; z-index:1; }
+  .hero .center{
+    position:absolute; inset:0; z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 0 16px;
+  }
+
+  /* Type scale */
+  .headline{ font-size:26px; line-height:1.1; text-align:center; color:#fff; }
+  .subhead{ font-size:14px; color:#cfe0ff; max-width: 90%; margin:10px auto 0; }
+
+  /* Trust pill spacing tweak */
+  .trust-pill{ margin-top:16px; }
+
+  /* Partners */
+  .partners{ background: var(--brand); color:#fff; }
+  .logo-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; padding:20px 0; }
+
+  /* Facilities grid */
+  .grid2{ display:grid; gap:20px; }
+  .iris{ height: 300px; border-radius: 20px; }
+  .facility-copy{ font-size:13px; }
+
+  /* Perks card: ensure the “Explore Now” button shows */
+  #perks .perk-card:first-child .content{
+    position:relative;
+    padding: 20px 20px 88px; /* extra bottom room for the button row */
+  }
+  #perks .perk-card:first-child .content > div:last-child{
+    position:absolute; right:20px; bottom:20px; margin:0;
+  }
+
+  /* Reviews */
+  .reviews h3{ font-size:24px; }
+
+  /* Stats */
+  .stat{ padding:24px; }
+  .stat-num{ font-size:38px; }
+
+  /* CTA image height */
+  #cta img{ height:220px; object-fit:cover; }
+}

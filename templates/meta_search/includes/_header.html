@@ -1,0 +1,187 @@
+{# meta_search/includes/_header.html #}
+{% load static i18n lang_extras %}
+
+<style>
+  :root{
+    --brand:#0b1533;
+    --brand-2:#0f275f;
+    --accent:#f5c518;
+    --ink:#111827;
+    --muted:#6b7280;
+    --header-h:64px;
+    --btn-bg:#0c3b8e;
+    --btn-fg:#ffffff;
+  }
+
+  .container-full{max-width:none;margin:0;padding:10px 16px}
+
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    background:#fff7de;color:var(--ink);
+    border-bottom:1px solid rgba(0,0,0,.06);
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
+  }
+
+  .site-header .nav{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:var(--header-h);
+  }
+
+  .site-header .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand);text-decoration:none}
+  .site-header .logo-chip{display:inline-flex;align-items:center;gap:8px;padding:0;border-radius:10px;border:0;background:transparent}
+  .site-header .logo-img{height:28px;width:auto;display:block;background:#fff;filter:drop-shadow(0 0 1px rgba(0,0,0,.06))}
+  .site-header .logo-text{font-weight:700;color:var(--brand)}
+
+  .site-header .nav-actions{display:flex;align-items:center;gap:12px;position:relative}
+
+  .site-header .btn,
+  .site-header .lang-select{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 16px;border-radius:12px;
+    background:var(--btn-bg);color:var(--btn-fg);
+    font-weight:700;text-decoration:none;border:none;cursor:pointer;
+    transition:filter .2s ease, transform .02s ease, box-shadow .2s ease;
+    line-height:1;white-space:nowrap;
+  }
+  .site-header .btn:hover,.site-header .lang-select:hover{filter:brightness(.95)}
+  .site-header .btn:active,.site-header .lang-select:active{transform:translateY(1px)}
+  .site-header .btn:focus,.site-header .lang-select:focus{outline:none;box-shadow:0 0 0 3px rgba(12,59,142,.28)}
+  .site-header .lang-select span:last-child{color:#fff}
+
+  .site-header .lang-menu{
+    position:absolute;top:calc(100% + 8px);right:0;
+    background:#fff;color:#111;border:1px solid #e5e7eb;border-radius:12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.12);padding:6px;z-index:9999;min-width:240px;
+    max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  }
+
+  .lang-grid{display:flex;flex-wrap:wrap;gap:8px}
+
+  .site-header .lang-option{
+    display:flex;align-items:center;gap:10px;padding:8px 12px;width:100%;
+    background:#fff;border-radius:10px;border:1px solid #e5e7eb;cursor:pointer;text-align:left;
+    color:#111;transition:background .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .site-header .lang-option:hover{background:#f3f4f6}
+  .lang-pill.selected{border-color:#2f57ff;box-shadow:0 0 0 3px rgba(47,87,255,.18)}
+  .site-header .lang-option span:last-child{color:#6b7280;margin-left:6px;font-size:.85em}
+
+  .site-header a{color:var(--brand);text-decoration:none}
+  .site-header a:hover{text-decoration:none}
+
+  @media (max-width:640px){
+    .site-header .logo-text{font-size:14px}
+    .site-header .btn,.site-header .lang-select{padding:9px 14px}
+  }
+</style>
+
+<header class="site-header" role="banner">
+  <div class="container-full">
+    <nav class="nav" aria-label="Global">
+      <!-- LEFT: logo -->
+      <a href="" class="logo">
+        <span class="logo-chip">
+          <img class="logo-img" src="{% static 'meta_search/logos/logo 2.png' %}" alt="Orbitpedia" height="28" loading="lazy" />
+        </span>
+      </a>
+
+      <!-- RIGHT: actions -->
+      <div class="nav-actions">
+
+        {# Build languages here so the header works on ANY page #}
+        {% get_current_language as LANGUAGE_CODE %}
+        {% get_available_languages as avail_codes %}
+        {% get_language_info_list for avail_codes as langs %}
+
+        {% if langs|length > 1 %}
+          <!-- Language trigger -->
+          <button type="button"
+                  class="lang-select"
+                  id="langTrigger"
+                  aria-haspopup="true"
+                  aria-expanded="false">
+            {% get_language_info for LANGUAGE_CODE as current %}
+            {{ LANGUAGE_CODE|lang_flag }}
+            <span>{{ current.name_local }}</span>
+            <span style="font-size:0.7rem;">&#9662;</span>
+          </button>
+
+          <!-- Language menu -->
+          <div id="langMenu" class="lang-menu" hidden>
+            <form method="post" action="{% url 'set_language' %}" style="margin:0;">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <div class="lang-grid">
+                {% for l in langs %}
+                  {% with isrtl=l.code|is_rtl %}
+                  <button type="submit"
+                          name="language"
+                          value="{{ l.code }}"
+                          class="lang-option lang-pill {% if l.code == LANGUAGE_CODE %}selected{% endif %}"
+                          {% if isrtl %}dir="rtl"{% endif %}
+                          onclick="this.form.submit()">
+                    {{ l.code|lang_flag }}
+                    <span class="flag"></span>
+                    <span>{{ l.code|safe_lang_local_name }}</span>
+                    <span style="color:#777;margin-left:6px;">({{ l.code|safe_lang_en_name }})</span>
+                  </button>
+                  {% endwith %}
+                {% endfor %}
+              </div>
+            </form>
+          </div>
+        {% endif %}
+
+        <button type="button" class="btn" onclick="window.location.href='{% url 'signup' %}'">
+          {% trans "Get started" %}
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+(function () {
+  const trigger = document.getElementById('langTrigger');
+  const menu = document.getElementById('langMenu');
+  if (!trigger || !menu) return;
+
+  function openMenu() {
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+  function closeMenu() {
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+  function toggleMenu() {
+    if (menu.hidden) openMenu(); else closeMenu();
+  }
+
+  // Open/close by click/keyboard
+  trigger.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    toggleMenu();
+  });
+  trigger.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMenu(); }
+    if (e.key === 'Escape') { closeMenu(); trigger.blur(); }
+  });
+
+  // Keep clicks inside menu from closing it
+  menu.addEventListener('mousedown', function (e) { e.stopPropagation(); }, true);
+  menu.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  // Close when clicking outside
+  document.addEventListener('click', function () { closeMenu(); });
+
+  // Mobile: also react to touchstart outside
+  document.addEventListener('touchstart', function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) {
+      closeMenu();
+    }
+  }, {passive: true});
+})();
+</script>

@@ -1,0 +1,518 @@
+{% extends "base_settings.html" %}
+{% load static greetings form_utils i18n %}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+{% block title %}{% trans "Settings — Profile" %}{% endblock %}
+{% block page_title %} <span class="gear-icon" role="img" aria-label="settings">⚙️</span>
+ {% trans "Settings" %}{% endblock %}
+{% block breadcrumb %}{% trans "Home" %} / {% trans "setting" %} / {% trans "profile" %}{% endblock %}
+
+{% block settings_content %}
+
+<section class="profile-settings">
+  <div class="card">
+    <header class="card__header">
+      <h3>{% trans "Basic Info" %}</h3>
+      <p class="sub">{% trans "Manage your details and personal preferences here." %}</p>
+    </header>
+
+    <form method="post"
+          action="{% url 'profile_settings' %}"
+          enctype="multipart/form-data"
+          class="profile-form"
+          data-force-post="1"
+          target="_self">
+      {% csrf_token %}
+
+      <!-- Avatar row -->
+      <div class="profile-row">
+        <div class="avatar">
+          <img id="avatarPreview"
+               class="avatar__img"
+               src="{{ avatar_src }}"
+               alt="{% trans 'Avatar' %}">
+        </div>
+
+        <div class="avatar__controls">
+          <div class="btn-row">
+            <!-- Mobile-safe: input is inside label and overlayed -->
+            <label class="btn outline file-btn" role="button">
+              <span class="btn__text">{% trans "Change image" %}</span>
+              <input
+                type="file"
+                name="avatar"
+                id="id_avatar"
+                accept="image/*"
+                data-max-mb="{{ max_avatar_mb|default:4 }}"
+                data-allowed-types="{% if allowed_types %}{{ allowed_types|join:',' }}{% endif %}">
+            </label>
+
+            <button class="btn danger ghost" type="submit" name="delete_avatar" value="1" formnovalidate>
+              {% trans "Remove" %}
+            </button>
+          </div>
+
+          <div class="hint">{% trans "JPG, PNG, WebP or GIF. Ideal: 120×120 (min 80×80)." %}</div>
+          {% if form.avatar.errors %}<div class="error">{{ form.avatar.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Info grid (read-only stats) -->
+      <div class="info-grid">
+        <div class="stat">
+          <div class="stat__label">{% trans "User ID" %}</div>
+          <div class="stat__value">{{ user_id_value }}</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label">{% trans "Phone Number" %}</div>
+          <div class="stat__value">{{ phone_value }}</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label">{% trans "Language" %}</div>
+          <div class="stat__value">{{ language_value }}</div>
+        </div>
+        <div class="stat">
+          <div class="stat__label">{% trans "Level" %}</div>
+          <div class="stat__value">{% trans "LEVEL 1" %}</div>
+        </div>
+      </div>
+
+      <!-- Editable fields -->
+      <div class="edit-grid">
+        <div class="field">
+          <label class="label" for="id_nickname">{% trans "Nickname" %}</label>
+          {{ form.nickname }}
+          {% if form.nickname.errors %}<div class="error">{{ form.nickname.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="field">
+          <label class="label" for="id_avatar_url">{% trans "Image URL (optional)" %}</label>
+          {{ form.avatar_url }}
+          {% if form.avatar_url.errors %}<div class="error">{{ form.avatar_url.errors.0 }}</div>{% endif %}
+          <div class="hint">{% trans "Used only if no uploaded image exists." %}</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">{% trans "Save Changes" %}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{# your CSS and JS remain unchanged #}
+
+<style>
+
+
+/* ===== Scoped design system (no bleed) ===== */
+.profile-settings{
+  --brand: #2f57ff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --border: #e5e7eb;
+  --ring: rgba(47,87,255,.18);
+  --danger: #e11d48;
+  --shadow: 0 4px 20px rgba(2,6,23,.06);
+  color: var(--text);
+  font-size: 14px;
+}
+@media (prefers-color-scheme: dark){
+  .profile-settings{
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+    --bg: #0b1220;
+    --panel: #0f172a;
+    --border: #1f2937;
+    --ring: rgba(59,130,246,.25);
+    --shadow: 0 8px 28px rgba(0,0,0,.35);
+  }
+}
+
+/* Card */
+.profile-settings .card{
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+/* Give the card room on small screens */
+@media (max-width: 600px){
+  .profile-settings .card{
+    margin: 16px 12px 20px;                /* breathing space */
+    padding: 16px 14px 18px;               /* tighter internal padding */
+    border-radius: 14px;
+  }
+}
+@media (min-width: 768px){
+  .profile-settings .card{ padding: 24px; }
+}
+
+/* Header */
+.card__header h3{
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.card__header .sub{
+  margin: 0 0 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Smaller, clamped on mobile */
+@media (max-width: 600px){
+  .card__header h3{ font-size: 16px; margin-bottom: 4px; }
+  .card__header .sub{
+    font-size: 12px; margin-bottom: 12px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+}
+
+/* Avatar row */
+.profile-settings .profile-row{
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin: 10px 0 18px;
+}
+.profile-settings .avatar{ position: relative; }
+.profile-settings .avatar__img{
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255,255,255,.9);
+  box-shadow: 0 6px 22px rgba(2,6,23,.12);
+  background: #f8fafc;
+}
+.profile-settings .avatar__controls .hint{ margin-top: 6px; }
+/* Mobile: smaller image, tighter row */
+@media (max-width: 600px){
+  .profile-settings .profile-row{ grid-template-columns: 84px 1fr; gap: 12px; margin: 6px 0 14px; }
+  .profile-settings .avatar__img{ width: 84px; height: 84px; border-width: 2px; }
+}
+
+/* Stats grid */
+.profile-settings .info-grid{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px,1fr));
+  gap: 12px;
+  margin: 8px 0 6px;
+}
+.profile-settings .stat{
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(2,6,23,.02), rgba(2,6,23,0));
+}
+.profile-settings .stat__label{
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.profile-settings .stat__value{
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+/* Mobile: 2 columns, compact text */
+@media (max-width: 900px){
+  .profile-settings .info-grid{ grid-template-columns: repeat(2, minmax(120px,1fr)); }
+}
+@media (max-width: 600px){
+  .profile-settings .info-grid{ gap: 10px; margin: 6px 0 4px; }
+  .profile-settings .stat{ padding: 10px; border-radius: 10px; }
+  .profile-settings .stat__label{ font-size: 11px; margin-bottom: 4px; }
+  .profile-settings .stat__value{ font-size: 13px; }
+}
+
+/* Edit fields */
+.profile-settings .edit-grid{
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 900px){
+  .profile-settings .edit-grid{ grid-template-columns: 1fr; }
+}
+.profile-settings .field .label{
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+/* Mobile: smaller labels */
+@media (max-width: 600px){
+  .profile-settings .edit-grid{ gap: 12px; margin-top: 14px; }
+  .profile-settings .field .label{ font-size: 12px; margin-bottom: 4px; }
+}
+
+/* Inputs */
+.profile-settings input[type="text"],
+.profile-settings input[type="url"]{
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+  transition: box-shadow .2s, border-color .2s, background .2s;
+}
+.profile-settings input[type="text"]:focus,
+.profile-settings input[type="url"]:focus{
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+/* Mobile: shorter inputs + smaller font */
+@media (max-width: 600px){
+  .profile-settings input[type="text"],
+  .profile-settings input[type="url"]{
+    height: 40px; padding: 8px 10px; font-size: 13px; border-radius: 10px;
+  }
+}
+
+/* Buttons */
+.profile-settings .btn-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.profile-settings .actions{ margin-top: 18px; display:flex; justify-content:flex-end; }
+
+.profile-settings .btn{
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .2s, border-color .2s, background .2s, color .2s;
+}
+.profile-settings .btn:active{ transform: translateY(1px); }
+.profile-settings .btn:hover{ box-shadow: 0 6px 18px rgba(2,6,23,.08); }
+.profile-settings .btn.primary{
+  background: var(--brand);
+  color: #fff;
+  border-color: transparent;
+}
+.profile-settings .btn.outline{ background: transparent; }
+.profile-settings .btn.danger{
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.profile-settings .btn.ghost{
+  background: transparent;
+  border-color: transparent;
+  color: var(--danger);
+}
+.profile-settings .btn:focus-visible{
+  outline: none;
+  box-shadow: 0 0 0 4px var(--ring);
+}
+/* Mobile: slightly smaller buttons, full-width submit */
+@media (max-width: 600px){
+  .profile-settings .btn-row{ gap: 8px; }
+  .profile-settings .btn{ padding: 9px 12px; border-radius: 10px; }
+  .profile-settings .btn.ghost{ padding: 8px 10px; }
+  .profile-settings .actions{ margin-top: 14px; justify-content: stretch; }
+  .profile-settings .actions .btn.primary{
+    width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 14px;
+  }
+}
+
+/* Helpers */
+.profile-settings .hint{ font-size: 12px; color: var(--muted); }
+.profile-settings .error{ color: var(--danger); font-size: 12px; margin-top: 6px; }
+/* Mobile: compact helpers */
+@media (max-width: 600px){
+  .profile-settings .hint,
+  .profile-settings .error{ font-size: 11.5px; }
+}
+
+/* Mobile-safe file input overlay */
+.profile-settings .file-btn{
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.profile-settings .file-btn input[type="file"]{
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+/* === MOBILE-CENTERED + iPHONE-SAFE OVERRIDES === */
+
+/* Full-bleed container that centers inner card */
+.profile-settings{
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
+  /* safe-area padding for notched iPhones */
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  /* stop unexpected zoom/resizes on iOS */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Center the card and control its max width cleanly */
+.profile-settings .card{
+  width: min(100%, 960px);     /* never wider than 960, but fill phone width */
+  margin: 16px auto 20px;      /* true centering */
+  padding: clamp(16px, 3.5vw, 24px);
+}
+
+/* Prevent “too narrow” grids on phones */
+.profile-settings .info-grid{
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 700px){
+  .profile-settings .info-grid{
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px){
+  .profile-settings .info-grid{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Edit grid: single column on phones, two on larger screens */
+.profile-settings .edit-grid{
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 900px){
+  .profile-settings .edit-grid{
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+}
+
+/* Inputs at 16px on mobile so Safari doesn't zoom on focus */
+@media (max-width: 640px){
+  .profile-settings input[type="text"],
+  .profile-settings input[type="url"]{
+    font-size: 16px;
+    height: 44px;
+  }
+  .profile-settings .btn-row{ justify-content: center; }
+  .profile-settings .actions{ justify-content: center; }
+}
+
+/* Remove accidental horizontal scroll anywhere inside */
+.profile-settings, .profile-settings *{
+  min-width: 0;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+/* Avatar row: keep compact but not cramped */
+@media (max-width: 420px){
+  .profile-settings .profile-row{
+    grid-template-columns: 76px 1fr;
+    gap: 10px;
+  }
+  .profile-settings .avatar__img{ width: 76px; height: 76px; }
+}
+
+/* Optional: lock page from sideways wobble on iOS */
+html, body { overflow-x: hidden; }
+
+/* === Compact vertical spacing for mobile (reduces big gap under card) === */
+
+/* 1) Reduce the card’s outside margins + bottom padding */
+@media (max-width: 640px){
+  .profile-settings .card{
+    margin: 4px auto 4px;        /* was ~20px → tighter */
+    padding: 14px 14px 6px;       /* less bottom padding */
+  }
+}
+
+/* 2) Trim section gaps inside the card */
+@media (max-width: 640px){
+  .card__header .sub{ margin-bottom: 8px; }
+
+  .profile-settings .profile-row{ margin: 6px 0 10px; } /* was 10px 0 18px */
+  .profile-settings .info-grid{ margin: 6px 0 4px; gap: 10px; }
+  .profile-settings .edit-grid{ margin-top: 10px; gap: 12px; }
+  .profile-settings .actions{ margin-top: 10px; }       /* tighten Save area */
+}
+
+/* 3) Remove trailing space from the last element in the card */
+.profile-settings .card > :last-child{
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 4) Prevent any extra whitespace below due to box model quirks */
+.profile-settings .card{
+  line-height: 1.35;
+}
+
+</style>
+
+
+<script>
+/* Force a normal POST (neutralize any global submit hijackers) */
+(function(){
+  const form = document.querySelector('.profile-form[data-force-post="1"]');
+  if (!form) return;
+  form.addEventListener('submit', function(e){
+    e.stopImmediatePropagation();
+    form.removeAttribute('data-remote');
+    form.removeAttribute('data-ajax');
+    form.target = '_self';
+  }, true);
+})();
+
+/* Lightweight, mobile-safe preview + guards */
+(function(){
+  const fileInput = document.querySelector('.file-btn input[type="file"]');
+  const preview   = document.getElementById('avatarPreview');
+  if (!fileInput || !preview) return;
+
+  const MAX_MB = parseFloat(fileInput.dataset.maxMb || '4');
+  let allowed = (fileInput.dataset.allowedTypes || '').split(',').filter(Boolean);
+  if (!allowed.length) allowed = ["image/jpeg","image/png","image/webp","image/gif"];
+
+  fileInput.addEventListener('change', function(){
+    const file = this.files && this.files[0];
+    if (!file) return;
+
+    if (allowed.length && !allowed.includes(file.type)) {
+      alert('Unsupported image type. Use JPG, PNG, WebP, or GIF.');
+      this.value = '';
+      return;
+    }
+    if (file.size > MAX_MB * 1024 * 1024) {
+      alert(`Image is larger than ${MAX_MB} MB. Please choose a smaller image.`);
+      this.value = '';
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    preview.src = url;
+    preview.onload = () => URL.revokeObjectURL(url);
+  }, { passive: true });
+})();
+</script>
+
+{% endblock %}

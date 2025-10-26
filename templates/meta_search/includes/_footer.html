@@ -1,0 +1,190 @@
+{% load static %}
+<style>
+  :root{
+    /* uses the same tokens as header/page */
+    --brand:#0b1533;
+    --accent:#f5c518;
+  }
+
+  /* ===== Full-bleed helpers ===== */
+  .full-bleed{
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
+  }
+  .container-full{
+    max-width:none; margin:0; padding:0 16px;
+  }
+
+  /* ===== Footer ===== */
+  footer.full-bleed{ margin-top:64px; }
+
+  .foot-stripe{ height:4px; background:linear-gradient(90deg,var(--accent),#ffd84d,transparent); }
+
+  .foot{ background:var(--brand); color:#fff; }
+  .foot .container-full{ padding:48px 16px; }
+
+  .foot-grid{
+    display:grid; gap:40px; grid-template-columns:1fr;
+  }
+  @media (min-width:640px){ .foot-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (min-width:1024px){ .foot-grid{ grid-template-columns:repeat(6,1fr); } }
+
+  .social{ display:flex; gap:10px; margin-top:16px; }
+  .social a{
+    height:36px; width:36px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.2); display:grid; place-items:center;
+  }
+
+  .foot-bottom{ background:#0a3277; color:#fff; font-size:12px; }
+  .foot-bottom .container-full{
+    padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+
+  /* --- All footer links: white + no underline --- */
+  footer a{ color:#fff !important; text-decoration:none !important; }
+  footer a:hover, footer a:focus{ color:#fff !important; text-decoration:none !important; }
+
+  /* ====== Sequential reveal (scroll-into-view) ====== */
+  /* Add .seq to any block you want animated. Excluded items have .no-seq */
+  .seq{
+    opacity:0;
+    transform: translateX(40px);
+    transition: transform 500ms ease, opacity 500ms ease;
+    will-change: transform, opacity;
+  }
+  .seq-container.in-view .seq.revealed{
+    opacity:1;
+    transform: translateX(0);
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .seq{ transition:none; transform:none; opacity:1; }
+  }
+</style>
+
+<!-- ===== Footer (full-bleed) ===== -->
+<footer class="full-bleed" role="contentinfo">
+  <div class="foot-stripe"></div>
+
+  <!-- add id + class for the reveal controller -->
+  <div class="foot seq-container" id="foot-seq">
+    <div class="container-full">
+      <div class="foot-grid">
+        <!-- Animate whole columns: add .seq to each column block -->
+        <div class="seq" style="grid-column:span 2;">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="brand-dot"></div><strong>orbitpedia</strong>
+          </div>
+          <p style="margin-top:12px;color:#cfe0ff;max-width:380px;font-size:14px">
+            Discover stays and experiences tailored for comfort, beauty and reward. Book with confidence—travel brilliantly.
+          </p>
+          <div class="social">
+            <a href="#" aria-label="Twitter">✦</a>
+            <a href="#" aria-label="Instagram">◎</a>
+            <a href="#" aria-label="Facebook">f</a>
+          </div>
+        </div>
+
+        <div class="seq">
+          <div style="font-weight:700;margin-bottom:8px">Company</div>
+          <div style="display:grid;gap:8px;color:#cfe0ff;font-size:14px">
+            <a href="https://www.travellcia.com/info/about/">About Us</a>
+            <a href="#">Careers</a>
+            <a href="#">Press</a>
+            <a href="#">Blog</a>
+          </div>
+        </div>
+
+        <div class="seq">
+          <div style="font-weight:700;margin-bottom:8px">Support</div>
+          <div style="display:grid;gap:8px;color:#cfe0ff;font-size:14px">
+            <a href="#">Help Center</a>
+            <a href="#">Cancellation Options</a>
+            <a href="#">Safety Information</a>
+            <a href="#">Accessibility</a>
+          </div>
+        </div>
+
+        <div class="seq">
+          <div style="font-weight:700;margin-bottom:8px">Legal</div>
+          <div style="display:grid;gap:8px;color:#cfe0ff;font-size:14px">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Cookie Settings</a>
+            <a href="#">Imprint</a>
+          </div>
+        </div>
+
+        <div class="seq" style="grid-column:span 2;">
+          <div style="font-weight:700;margin-bottom:8px">Get travel inspiration</div>
+          <p style="color:#cfe0ff;font-size:14px">Join our newsletter to receive hand-picked stays, deals and tips.</p>
+          <form style="display:flex;gap:8px;margin-top:12px" onsubmit="return false">
+            <input type="email" placeholder="Your email" required
+                   style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);padding:12px 14px;border-radius:12px;color:#fff"/>
+            <button class="btn" style="background:var(--accent);color:#111;border-radius:12px;padding:10px 16px;font-weight:700">Subscribe</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-bottom full-bleed">
+    <div class="container-full">
+      <div>© <span id="year"></span> orbitpedia Booking Cooperation Ltd.</div>
+      <div style="opacity:.9;display:flex;gap:16px">
+        <!-- EXCLUDED from animation -->
+        <a class="no-seq" href="#">Sitemap</a>
+        <a class="no-seq" href="#">Privacy</a>
+        <a class="no-seq" href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Set current year in footer
+  (function(){
+    var y=document.getElementById('year');
+    if(y) y.textContent=new Date().getFullYear();
+  })();
+
+  // === Sequential reveal on scroll (replays when footer re-enters view) ===
+  (function(){
+    const container = document.getElementById('foot-seq');
+    if (!container) return;
+
+    // Gather items to animate (all .seq inside the container)
+    const items = Array.from(container.querySelectorAll('.seq'));
+
+    // Stagger timing: 140ms between items (tweak as you like)
+    items.forEach((el, i) => el.style.transitionDelay = `${i * 140}ms`);
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          container.classList.add('in-view');
+          items.forEach(el => el.classList.add('revealed'));
+        } else {
+          // Reset so the sequence replays when user scrolls back
+          container.classList.remove('in-view');
+          items.forEach(el => {
+            el.classList.remove('revealed');
+            void el.offsetWidth; // force reflow for clean replay
+          });
+        }
+      });
+    }, { threshold: 0.25 }); // Play when ~25% of the footer is visible
+
+    io.observe(container);
+  })();
+</script>
+
+{# include public widget for chat #}
+
+{% include "meta_search/includes/widget_public.html" %}
+
+{# end of public widget for chat #}
+
+

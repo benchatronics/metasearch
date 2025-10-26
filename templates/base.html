@@ -1,0 +1,323 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="UTF-8" />
+  {% if user.is_authenticated %}
+  <meta name="op-user-ref" content="{{ user.pk }}">
+{% else %}
+  <meta name="op-user-ref" content="">
+{% endif %}
+  <title>{% block title %}Orbitpedia - Magic of Relaxation{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Always-on full-bleed helpers (DO NOT put these in a block) -->
+  <style>
+    :root{ --header-h:64px; } /* keep in sync with your sticky header height */
+
+    /* full-bleed helpers */
+    html,body{margin:0;padding:0}
+    /* REMOVED: body{overflow-x:hidden} */
+
+    .full-bleed{
+      width:100vw;
+      margin-left:calc(50% - 50vw);
+      margin-right:calc(50% - 50vw);
+    }
+    .container-full{max-width:none;margin:0;padding:0}
+
+    /* HERO: full screen & edge-to-edge */
+    section.hero{ padding:0; margin:0; }
+    .hero{
+      position:relative; overflow:hidden;
+      margin-top:calc(var(--header-h) * -1);  /* slide under sticky header */
+      padding-top:var(--header-h);            /* keep content visible */
+    }
+    .hero .frame{ border-radius:0; overflow:hidden }
+    .hero img.bg{ display:block; width:100%; height:100vh; object-fit:cover; object-position:50% 30% }
+    .hero .overlay{ position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.25),rgba(0,0,0,0)) }
+    .hero .center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 16px }
+
+    /* FOOTER: full-bleed band + link style */
+    footer.full-bleed{ padding:0; margin:0 }
+    .foot, .foot-bottom { width:100% }
+    .foot a, .foot-bottom a{ text-decoration:none; color:#fff }
+    .site-header, .foot, .foot-bottom{ border-radius:0 }
+
+</style>
+
+<style>
+/*======= Auto-Scroll UI ========== */
+
+.as-ui{
+  position: fixed; right: 16px; bottom: 16px; z-index: 9999;
+  display: grid; gap: 8px; width: 220px;
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Noto Sans,sans-serif;
+  background: #ffffff; border: 1px solid rgba(0,0,0,.08); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+  user-select: none;
+}
+
+/* Header = drag handle */
+.as-header{
+  display:flex; align-items:center; gap:8px;
+  padding:8px 10px; cursor: move; background:#f8fafc; border-bottom:1px solid rgba(0,0,0,.06);
+  border-top-left-radius:14px; border-top-right-radius:14px;
+}
+.as-title{ font-weight: 700; color:#0c3b8e; }
+.grip{ font-size:14px; letter-spacing:2px; color:#94a3b8; }
+
+.as-row{
+  display:flex; align-items:center; gap:8px; padding:8px 10px 0 10px;
+}
+
+/* Start/Stop */
+.as-toggle{
+  flex:1 1 auto;
+  display:inline-flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:10px; cursor:pointer;
+  background:#0c3b8e; color:#fff; border:none; font-weight:700;
+  transition:filter .2s ease, transform .02s ease;
+}
+.as-toggle:hover{ filter:brightness(.96); }
+.as-toggle:active{ transform:translateY(1px); }
+.as-toggle[aria-pressed="true"]{ background:#094073; }
+.as-text{ font-size:14px; }
+
+/* Direction button */
+.as-dir{
+  width:44px; height:44px; border-radius:10px; border:1px solid rgba(0,0,0,.08);
+  background:#fff; color:#111; font-size:18px; cursor:pointer;
+  display:grid; place-items:center;
+  transition:filter .2s ease;
+}
+.as-dir:hover{ filter:brightness(.98); }
+
+/* Speed slider */
+.as-speed-wrap{ padding:8px 10px 12px 10px; display:grid; gap:6px; }
+.as-speed{
+  -webkit-appearance:none; appearance:none; width:100%; height:4px; background:#e5e7eb; border-radius:999px; outline:none; cursor:pointer;
+}
+.as-speed::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:999px;
+  background:#0c3b8e; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.as-speed::-moz-range-thumb{
+  width:18px; height:18px; border-radius:999px; background:#0c3b8e; border:none; box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.as-speed-scale{ display:flex; justify-content:space-between; font-size:11px; color:#6b7280; }
+
+/* Mouse icon */
+.mouse{
+  width:18px; height:28px; border:2px solid #fff; border-radius:10px; position:relative; display:inline-block;
+}
+.mouse .wheel{
+  position:absolute; left:50%; top:6px; width:2px; height:6px; background:#fff; border-radius:2px;
+  transform:translateX(-50%); animation:wheel 1.2s ease-in-out infinite;
+}
+@keyframes wheel{
+  0%{ transform:translate(-50%,0); opacity:1; }
+  70%{ transform:translate(-50%,8px); opacity:.15; }
+  100%{ transform:translate(-50%,0); opacity:1; }
+}
+
+/* Dragging feedback */
+.as-ui.dragging{ opacity:.95; box-shadow:0 10px 40px rgba(0,0,0,.25); }
+
+/* Compact on narrow screens */
+@media (max-width: 420px){
+  .as-ui{ width: 200px; right:12px; bottom:12px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .mouse .wheel{ animation: none; }
+}
+
+/* Hide the auto-scroll UI on phones (<640px) */
+@media (max-width: 639px){
+  #autoscroll{ display:none !important; }
+}
+
+</style>
+
+
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% include "meta_search/includes/_header.html" %}
+  {% block content %}{% endblock %}
+  {% include "meta_search/includes/_footer.html" %}
+  {% block extra_js %}{% endblock %}
+
+
+  <!-- Auto-Scroll (draggable) -->
+<div id="autoscroll" class="as-ui" role="region" aria-label="Auto scroll control">
+  <div class="as-header" aria-label="Drag to move" title="Drag to move">
+    <span class="grip" aria-hidden="true">⋮⋮</span>
+    <span class="as-title">Auto</span>
+  </div>
+
+  <div class="as-row">
+    <button class="as-toggle" type="button" aria-pressed="false" aria-label="Start auto scroll">
+      <span class="mouse"><span class="wheel"></span></span>
+      <span class="as-text">Start</span>
+    </button>
+
+    <button class="as-dir" type="button" aria-label="Direction: Down" data-dir="1" title="Toggle direction">
+      ▼
+    </button>
+  </div>
+
+  <label class="as-speed-wrap" aria-label="Scroll speed">
+    <input class="as-speed" type="range" min="1" max="5" value="2" step="1">
+    <div class="as-speed-scale">
+      <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+    </div>
+  </label>
+</div>
+
+<!-- auto scroll script-->
+
+<script>
+(function(){
+  const ui = document.getElementById('autoscroll');
+  if(!ui) return;
+
+  const btn     = ui.querySelector('.as-toggle');
+  const dirBtn  = ui.querySelector('.as-dir');
+  const range   = ui.querySelector('.as-speed');
+  const header  = ui.querySelector('.as-header');
+
+  let raf = null, running = false, last = 0, dir = +dirBtn.dataset.dir || 1;
+
+  // px/sec per speed level
+  const SPEEDS = {1:120, 2:220, 3:340, 4:480, 5:640};
+
+  function loop(ts){
+    if(!running) return;
+    if(!last) last = ts;
+    const dt = (ts - last)/1000; last = ts;
+
+    const px = SPEEDS[range.value] * dt * dir;
+    const before = window.scrollY;
+    window.scrollBy({ top: px, left: 0, behavior: 'auto' });
+
+    const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 1;
+    const atTop = window.scrollY <= 0;
+
+    // Auto-reverse at edges
+    if(atBottom && dir === 1){ setDir(-1); }
+    if(atTop && dir === -1){ setDir(1); }
+
+    // If stuck (OS resistance), keep trying
+    if(window.scrollY === before){
+      raf = requestAnimationFrame(loop);
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function setDir(d){
+    dir = d;
+    dirBtn.dataset.dir = String(d);
+    dirBtn.textContent = d === 1 ? '▼' : '▲';
+    dirBtn.setAttribute('aria-label', d === 1 ? 'Direction: Down' : 'Direction: Up');
+  }
+
+  function toggle(state){
+    running = (typeof state === 'boolean') ? state : !running;
+    btn.setAttribute('aria-pressed', running ? 'true' : 'false');
+    ui.querySelector('.as-text').textContent = running ? 'Stop' : 'Start';
+    last = 0;
+    if(running){
+      raf && cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    }else{
+      raf && cancelAnimationFrame(raf);
+      raf = null;
+    }
+  }
+
+  // Buttons
+  btn.addEventListener('click', ()=> toggle());
+  dirBtn.addEventListener('click', ()=> setDir(dir * -1));
+
+  // Pause on user interaction
+  ['wheel','touchstart','keydown','mousedown'].forEach(evt=>{
+    window.addEventListener(evt, ()=> toggle(false), {passive:true});
+  });
+
+  // Visibility handling
+  let wasRunning = false;
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ wasRunning = running; toggle(false); }
+    else if(wasRunning){ toggle(true); }
+  });
+
+  // Reduced motion default = off
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    toggle(false);
+  }
+
+  /* ===== Draggable UI ===== */
+  let drag = { on:false, offX:0, offY:0 };
+
+  // Restore position if saved
+  const saved = JSON.parse(localStorage.getItem('as-ui-pos') || 'null');
+  if(saved && typeof saved.x === 'number' && typeof saved.y === 'number'){
+    ui.style.left = saved.x + 'px';
+    ui.style.top  = saved.y + 'px';
+    ui.style.right = 'auto';
+    ui.style.bottom = 'auto';
+  }
+
+  function onDragStart(e){
+    drag.on = true;
+    ui.classList.add('dragging');
+    const r = ui.getBoundingClientRect();
+    const {clientX, clientY} = ('touches' in e) ? e.touches[0] : e;
+    drag.offX = clientX - r.left;
+    drag.offY = clientY - r.top;
+    e.preventDefault();
+  }
+
+  function onDragMove(e){
+    if(!drag.on) return;
+    const {clientX, clientY} = ('touches' in e) ? e.touches[0] : e;
+
+    let x = clientX - drag.offX;
+    let y = clientY - drag.offY;
+
+    // Constrain to viewport
+    const w = ui.offsetWidth, h = ui.offsetHeight;
+    const maxX = window.innerWidth  - w - 4;
+    const maxY = window.innerHeight - h - 4;
+    x = Math.max(4, Math.min(x, maxX));
+    y = Math.max(4, Math.min(y, maxY));
+
+    ui.style.left = x + 'px';
+    ui.style.top  = y + 'px';
+    ui.style.right = 'auto';
+    ui.style.bottom = 'auto';
+  }
+
+  function onDragEnd(){
+    if(!drag.on) return;
+    drag.on = false;
+    ui.classList.remove('dragging');
+    const r = ui.getBoundingClientRect();
+    localStorage.setItem('as-ui-pos', JSON.stringify({x: r.left, y: r.top}));
+  }
+
+  header.addEventListener('mousedown', onDragStart);
+  header.addEventListener('touchstart', onDragStart, {passive:false});
+  window.addEventListener('mousemove', onDragMove);
+  window.addEventListener('touchmove', onDragMove, {passive:false});
+  window.addEventListener('mouseup', onDragEnd);
+  window.addEventListener('touchend', onDragEnd);
+})();
+</script>
+
+</body>
+</html>

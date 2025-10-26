@@ -1,0 +1,56 @@
+{% extends "base_user.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Chat Links" %}{% endblock %}
+{% block page_title %}{% trans "Chat Links" %}{% endblock %}
+
+{% block content %}
+
+<style>
+  /* minimal, non-shrinking styles for pretty links */
+  .links-wrap{margin:10px 0 20px}
+  .links-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:700px){ .links-grid{grid-template-columns:repeat(2, minmax(0,1fr));} }
+  .link-card{
+    display:flex;align-items:center;gap:12px; padding:16px 18px;
+    border:1px solid #e5e7eb; border-radius:14px; text-decoration:none;
+    background:#fff; transition:transform .08s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .link-card:hover{ transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,0,0,.08); border-color:#d1d5db; }
+  .link-emoji{font-size:20px; line-height:1}
+  .link-body{display:flex;flex-direction:column}
+  .link-title{font:700 16px/1.25 system-ui, -apple-system, Segoe UI, Roboto; color:#111827}
+  .link-sub{font:500 13px/1.45 system-ui; color:#6b7280}
+</style>
+
+<div class="links-wrap">
+  <div class="links-grid">
+
+    <!-- Tenant / Host link -->
+    <a class="link-card"
+       href="https://www.slydechat.com/host"
+       {% if tenant_host_url %}target="_blank" rel="noopener"{% endif %}
+       title="{% trans 'Open Tenant / Host Console' %}">
+      <span class="link-emoji" aria-hidden="true">🏠</span>
+      <span class="link-body">
+        <span class="link-title">{% trans "Tenant / Host Console" %}</span>
+        <span class="link-sub">{% trans "Manage chats, view sessions, oversee activity" %}</span>
+      </span>
+    </a>
+
+    <!-- Agent link -->
+    <a class="link-card"
+       href="/agent/"
+       {% if agent_url %}target="_blank" rel="noopener"{% endif %}
+       title="{% trans 'Open Agent Console' %}">
+      <span class="link-emoji" aria-hidden="true">🎧</span>
+      <span class="link-body">
+        <span class="link-title">{% trans "Agent Console" %}</span>
+        <span class="link-sub">{% trans "Attend to conversations and reply to users" %}</span>
+      </span>
+    </a>
+
+  </div>
+</div>
+
+{% endblock %}
